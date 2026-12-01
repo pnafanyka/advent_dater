@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1d1430; --night-2:#2a1d44; --rose:#f2b3c4; --pine:#2f6a58;
+  --gold:#f5c76e; --snow:#fff8fb; --ink:#2b1d3d;
+  --display:'Young Serif',Georgia,serif; --body:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; color:var(--snow); font-family:var(--body);
+  background:radial-gradient(1200px 700px at 50% -10%,var(--night-2),var(--night));
+  background-attachment:fixed;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:56px 20px 80px}
+header{text-align:center;margin-bottom:40px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6vw,3.6rem);line-height:1.1;margin:0 0 12px}
+header p{margin:0 auto;max-width:34ch;color:#e9d9ef;font-size:1.05rem;line-height:1.5}
+#progress{margin-top:18px;color:var(--gold);font-weight:600}
+
+/* grid: 6 columns on desktop, 4 on phones; every door has its own size */
+.wrap{container-type:inline-size}
+.grid{--cols:6;--gap:14px;display:grid;grid-template-columns:repeat(var(--cols),1fr);
+  grid-auto-rows:calc((100cqw - (var(--cols) - 1)*var(--gap))/var(--cols));gap:var(--gap)}
+.d1,.d2,.d5,.d6,.d7{grid-column:span 2;grid-row:span 2}
+.d3,.d4,.d8{grid-row:span 2}
+.d5,.d8{grid-column:span 1}
+.d9{grid-column:span 6}
+@media(max-width:600px){
+  .grid{--cols:4;--gap:10px}
+  .d1,.d2{grid-column:span 2;grid-row:span 2}
+  .d3,.d4{grid-column:span 2;grid-row:span 1}
+  .d5,.d7{grid-column:span 1;grid-row:span 2}
+  .d6{grid-column:span 2;grid-row:span 2}
+  .d8,.d9{grid-column:span 4;grid-row:span 1}
+}
+
+.door{
+  position:relative;border:0;cursor:pointer;color:var(--ink);background:var(--c);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--display);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 6px 0 rgba(0,0,0,.28);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.door:nth-child(4n+1){--c:var(--rose)}
+.door:nth-child(4n+2){--c:#8fc4b0}
+.door:nth-child(4n+3){--c:var(--gold)}
+.door:nth-child(4n+4){--c:#c9b6ee}
+.door .num{font-size:clamp(1.3rem,4.2vw,2.3rem);line-height:1}
+.door .mon{font-family:var(--body);font-weight:600;font-size:clamp(.7rem,1.8vw,.95rem)}
+.door.d1 .num,.door.d2 .num,.door.d6 .num,.door.d7 .num{font-size:clamp(1.8rem,7vw,3.4rem)}
+.door .mark{position:absolute;bottom:12%;font-size:1.1rem}
+.door.s0{border-radius:50%}
+.door.s1{border-radius:28%}
+.door.s2{border-radius:50% 50% 14px 14px}
+.door.s3{border-radius:50% 0 50% 0}
+.door.s4{border-radius:42% 58% 60% 40%/50% 40% 60% 50%}
+.door.d9{border-radius:999px;--c:var(--gold)}
+.door:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.28)}
+.door:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.door.locked{filter:saturate(.4) brightness(.62)}
+.door.opened{background:transparent;color:var(--snow);box-shadow:inset 0 0 0 2px var(--c)}
+.door.fresh{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 0 0 3px #fff,0 0 22px 4px var(--gold),0 6px 0 rgba(0,0,0,.28)}}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:5;
+  background:var(--snow);color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:600;
+  transition:.25s;pointer-events:none;max-width:90vw;text-align:center
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(460px,92vw);width:100%}
+dialog::backdrop{background:rgba(15,8,28,.75)}
+.card{background:var(--snow);border-radius:18px;padding:28px 26px 24px;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.92) rotate(-1deg);opacity:0}}
+.card .day{font-family:var(--display);color:var(--pine);font-size:1rem;margin:0 0 6px}
+.card .tag{display:inline-block;background:var(--gold);color:var(--ink);font-weight:600;border-radius:999px;padding:4px 14px;margin:0 0 10px}
+.card h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0 0 14px;line-height:1.2}
+.card img{max-width:100%;max-height:46vh;border-radius:12px;margin:0 0 14px}
+.card p{margin:0 0 14px;line-height:1.6;font-size:1.05rem;white-space:pre-line;text-align:left}
+.card p.day,.card p.tag{text-align:center}
+.card a.link{display:inline-block;margin-bottom:14px;color:#fff;background:var(--pine);padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+.card button{font:inherit;font-weight:600;border:0;background:var(--rose);color:var(--ink);padding:10px 22px;border-radius:999px;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1 id="title">Advent calendar</h1>
+    <p id="intro"></p>
+    <div id="progress"></div>
+  </header>
+  <div class="wrap"><div class="grid" id="grid"></div></div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="modal"><div class="card" id="card"></div></dialog>
+
+<script>
+/* ============================================================
+   EDIT THIS PART
+   ============================================================ */
+const NAME  = "My love";   // her name or nickname
+const INTRO = "A surprise for every three days until Christmas. One door at a time, no peeking!";
+
+/* 9 doors: one for every 3-day span, plus a final door for Christmas Day.
+   Door 1 = Dec 1–3, door 2 = Dec 4–6, ... door 8 = Dec 22–24, door 9 = Dec 25.
+   A door opens on the first day of its span.
+   Fields:
+   title    – heading (required)
+   text     – your message (optional, line breaks work)
+   when     – day/time of your plan for that span, e.g. "Sat 7pm" (optional)
+   image    – path to a photo in the repo, e.g. "photos/door1.jpg" (optional)
+   link     – a URL: song, video, booking… (optional)
+   linkText – label for that link (optional)
+   emoji    – tiny icon shown on the door once opened (optional)   */
+const SPAN = 3;
+const DAYS = [
+  {title:"Hot chocolate date", text:"Welcome, my love. Three days, one door.\n\nWrap up warm. I'm taking you for the best hot chocolate in town.", when:"", emoji:"☕"},
+  {title:"Movie night", text:"Blankets, snacks, and you pick the film.", when:"", emoji:"🎬"},
+  {title:"Cook together", text:"We make dinner together. Loser does the dishes.\n\nPlaylist for the kitchen:", link:"https://www.youtube.com/watch?v=dQw4w9WgXcQ", linkText:"Press play", when:"", emoji:"🍝"},
+  {title:"Winter walk", text:"A long walk, then something warm afterwards.", when:"", emoji:"🌲"},
+  {title:"Game night", text:"Board games, wine, zero mercy.", when:"", emoji:"🎲"},
+  {title:"A cozy spa evening", text:"Face masks, candles, and a back rub from me.", when:"", emoji:"🕯️"},
+  {title:"The longest night", text:"Fairy lights, a blanket fort, and us.", when:"", emoji:"✨"},
+  {title:"Christmas Eve dinner", text:"A table for two, and a gift to open together.", when:"", emoji:"🎄"},
+  {title:"Merry Christmas", text:"The last door is the real gift: me, all day, on the sofa.", emoji:"🎁"}
+];
+/* ============================================================
+   Everything below works on its own.
+   Test mode: add ?preview to the URL (index.html?preview) to unlock all doors.
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+const now = new Date();
+const preview = new URLSearchParams(location.search).has('preview');
+const year = now.getFullYear();
+const todayNum = now.getMonth() === 11 ? now.getDate() : (now.getMonth() < 11 ? 0 : 99);
+const KEY = 'advent3-opened-' + year;
+
+let opened = [];
+try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {} };
+
+const last = () => DAYS.length;
+const startDay = n => n === last() ? 25 : (n - 1) * SPAN + 1;
+const rangeLabel = n => n === last() ? '25' : `${startDay(n)}–${startDay(n) + SPAN - 1}`;
+const isOpenable = n => preview || startDay(n) <= todayNum;
+
+$('title').textContent = NAME + "’s advent calendar";
+$('intro').textContent = INTRO;
+document.title = NAME + "’s advent calendar";
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function render(){
+  const grid = $('grid'); grid.innerHTML = '';
+  DAYS.forEach((d, i) => {
+    const n = i + 1;
+    const b = document.createElement('button');
+    const open = opened.includes(n), ok = isOpenable(n);
+    b.className = `door d${n} s${i % 5}`;
+    if (open) b.classList.add('opened');
+    if (!ok) b.classList.add('locked');
+    if (ok && !open) b.classList.add('fresh');
+    b.innerHTML = `<span class="num">${rangeLabel(n)}</span><span class="mon">December</span>`
+      + (open ? `<span class="mark">${d.emoji || '♥'}</span>` : (!ok ? '<span class="mark">🔒</span>' : ''));
+    b.setAttribute('aria-label', `Door for December ${rangeLabel(n)}` + (ok ? '' : ', locked'));
+    b.onclick = () => ok ? show(n) : locked(n, b);
+    grid.appendChild(b);
+  });
+  $('progress').textContent = `${opened.length} of ${DAYS.length} doors opened`;
+}
+
+function locked(n, b){
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  toast(todayNum === 0 ? 'Not yet. The calendar opens on December 1.' : `Patience! This door opens on December ${startDay(n)}.`);
+}
+
+function show(n){
+  const d = DAYS[n-1];
+  const card = $('card'); card.innerHTML = '';
+  const add = (tag, props = {}) => { const e = document.createElement(tag); Object.assign(e, props); card.appendChild(e); return e; };
+  add('p', {className:'day', textContent:`December ${rangeLabel(n)}`});
+  if (d.when) add('p', {className:'tag', textContent:d.when});
+  add('h2', {textContent:d.title});
+  if (d.image) add('img', {src:d.image, alt:d.title});
+  if (d.text)  add('p', {textContent:d.text});
+  if (d.link)  add('a', {className:'link', href:d.link, target:'_blank', rel:'noopener', textContent:d.linkText || 'Open'});
+  add('button', {textContent:'Close'}).onclick = () => $('modal').close();
+  $('modal').showModal();
+  if (!opened.includes(n)) { opened.push(n); save(); render(); confetti(); }
+}
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').close(); });
+
+/* snow + a little confetti on one canvas */
+const cv = $('snow'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, flakes = [], bits = [];
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', size); size();
+for (let i = 0; i < 90; i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.4+.6, v:Math.random()*.8+.3, s:Math.random()*Math.PI*2});
+function confetti(){
+  if (reduce) return;
+  const cols = ['#f2b3c4','#f5c76e','#8fc4b0','#c9b6ee','#fff'];
+  for (let i = 0; i < 70; i++) bits.push({x:W/2, y:H/2, vx:(Math.random()-.5)*12, vy:Math.random()*-12-2, c:cols[i%5], life:90});
+}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle = 'rgba(255,255,255,.8)';
+  for (const f of flakes){
+    f.y += f.v; f.s += .01; f.x += Math.sin(f.s)*.4;
+    if (f.y > H) { f.y = -5; f.x = Math.random()*W; }
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill();
+  }
+  bits = bits.filter(b => b.life-- > 0);
+  for (const b of bits){ b.x += b.vx; b.y += b.vy; b.vy += .35; cx.fillStyle = b.c; cx.fillRect(b.x, b.y, 6, 4); }
+  requestAnimationFrame(frame);
+}
+if (!reduce) frame();
+
+render();
+</script>
+</body>
+</html>
